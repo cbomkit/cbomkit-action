@@ -107,3 +107,11 @@ mvn clean package
 ```
 
 This produces `CBOMkit-action.jar` in the project root, which is used by the [Dockerfile.base](Dockerfile.base).
+
+## License
+
+The independently authored code in this repository is licensed under the [Apache License 2.0](LICENSE.txt).
+`CBOMkit-action.jar` bundles third-party components, including SonarSource components licensed
+under the GNU LGPL version 3. The JAR includes `META-INF/THIRD-PARTY-NOTICES.txt`, which
+describes the bundled components and where to find their licenses and sources, and
+`META-INF/THIRD-PARTY.txt`, which lists every bundled Maven dependency with its license.
