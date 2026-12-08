@@ -31,7 +31,7 @@ jobs:
         uses: cbomkit/cbomkit-action@<VERSION>
         id: cbom
         env:
-          CBOMKIT_LANGUAGES: java, python # or java or python
+          CBOMKIT_LANGUAGES: java, python # any subset of java, python, csharp
       - name: Commit changes to new branch
         # Allows persisting the CBOMs after job completion and
         # sharing them with another job in the same workflow.
@@ -71,7 +71,7 @@ CBOMkit-action's behavior can be controlled via the following additional environ
 
 - `CBOMKIT_OUTPUT_DIR`: (Optional) Output directory for CBOM files. Defaults to "cbom" if not set.
 - `CBOMKIT_EXCLUDE`: (Optional) Comma-separated list of java regex patterns. Matches the first occurrence of a pattern in source file/dir paths relative to the GITHUB_WORKSPACE. Files/dirs are excluded from scanning if any of the patterns match. By default, CBOMKit excludes test files from scanning. Setting CBOKKIT_EXCLUDE overrules this default. Setting CBOMKIT_EXCLUDE to an empty string turns off exclusion resulting in a complete scan of all source files. 
-- `CBOMKIT_LANGUAGES`: (Optional) Comma-separated list of programming languages to scan. White-space will be ignored. If set, only specified programming languages will be scanned. Since CBOMkit currently supports Java and Python, only `java` or `python` are plausible values.
+- `CBOMKIT_LANGUAGES`: (Optional) Comma-separated list of programming languages to scan. White-space will be ignored. If set, only specified programming languages will be scanned. By default, all supported languages are scanned. Supported values are `java`, `python`, and `csharp`; `go` is no longer supported and will be skipped with a warning.
 - `CBOMKIT_GENERATE_MODULE_CBOMS`: (Optional) Generate CBOMs for project modules. Default value is `true`.
 - `CBOMKIT_WRITE_EMTPY_CBOMS`: (Optional) Also write CBOMs with 0 findings. Default value is `true`.
 - `CBOMKIT_JAVA_REQUIRE_BUILD`: (Optional) Java scans will terminate with an error if java files were found **and** the repo was not built prior to scanning. Default value is `true`. Setting it to `false` allows source-only scans of java repos with potentially lower accuracy.
@@ -79,23 +79,31 @@ CBOMkit-action's behavior can be controlled via the following additional environ
 
 ## Supported languages and libraries
 
-The current scanning capabilities of the CBOMkit are defined by the [Sonar Cryptography Plugin's](https://github.com/cbomkit/sonar-cryptography) supported languages 
-and cryptographic libraries:
+CBOMkit-action scans Java, Python, and C# repositories using the standalone
+[Sonar Cryptography library](https://github.com/cbomkit/sonar-cryptography/packages/3449565).[^go-support]
 
 | Language | Cryptographic Library                                                                         | Coverage | 
 |----------|-----------------------------------------------------------------------------------------------|----------|
 | Java     | [JCA](https://docs.oracle.com/javase/8/docs/technotes/guides/security/crypto/CryptoSpec.html) | 100%     |
 |          | [BouncyCastle](https://github.com/bcgit/bc-java) (*light-weight API*)                         | 100%[^1] |
 | Python   | [pyca/cryptography](https://cryptography.io/en/latest/)                                       | 100%     |
-| Go       | [crypto](https://pkg.go.dev/crypto) (*standard library*)                                      | 100%[^2]         |
-|          | [golang.org/x/crypto](https://pkg.go.dev/golang.org/x/crypto)                                 | Partial[^3]      |
-| C#       | [System.Security.Cryptography](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography) | In development[^4] |
+| C#       | [System.Security.Cryptography](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography) | In development[^2] |
 
 [^1]: We only cover the BouncyCastle *light-weight API* according to [this specification](https://javadoc.io/static/org.bouncycastle/bctls-jdk14/1.80/specifications.html)
-[^2]: All packages under [`crypto`](https://pkg.go.dev/crypto@go1.25.6#section-directories) are covered except `crypto/x509`
-[^3]: Covers `golang.org/x/crypto/hkdf`, `golang.org/x/crypto/pbkdf2`, and `golang.org/x/crypto/sha3`
-[^4]: C# support uses an [ANTLR v7 grammar](https://github.com/antlr/grammars-v4/tree/master/csharp) to parse source files directly. The current csharp support only covers the language support and does not contain detection rules other than the rules used for verifying the detection engine. **This is not yet meant for active usage!** **Known limitations of the detection engine:** no cross-method variable tracking (only single-method scope), only works for c# v7, string-based matching (no type resolution)
+[^2]: C# support uses an [ANTLR grammar for C# 7](https://github.com/antlr/grammars-v4/tree/master/csharp). See the [Sonar Cryptography release notes](https://github.com/cbomkit/sonar-cryptography/releases/tag/1.8.0) for details on C# detection.
+[^go-support]: Go scanning is excluded from the standalone library to avoid redistributing the
+    SSAL-licensed SonarGo analyzer.
 
-While the CBOMkit's scanning capabilities are currently bound to the Sonar Cryptography Plugin, the modular 
-design of this plugin allows for potential expansion to support additional languages and cryptographic libraries in 
-future updates.
+## Build
+
+> To build CBOMkit-action, you need access to the `com.ibm:sonar-cryptography-lib` dependency in
+> [GitHub Packages](https://github.com/cbomkit/sonar-cryptography/packages/3449565).
+> Using GitHub Packages requires you to authenticate with a GitHub account using a personal
+> access token with the `read:packages` scope. Add a server entry with the id `github` to your
+> `~/.m2/settings.xml` as explained [here](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-apache-maven-registry#authenticating-to-github-packages).
+
+```shell
+mvn clean package
+```
+
+This produces `CBOMkit-action.jar` in the project root, which is used by the [Dockerfile.base](Dockerfile.base).

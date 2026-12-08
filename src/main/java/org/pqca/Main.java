@@ -30,7 +30,6 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import org.pqca.indexing.IndexingService;
 import org.pqca.indexing.csharp.CSharpIndexService;
-import org.pqca.indexing.go.GoIndexService;
 import org.pqca.indexing.java.JavaIndexService;
 import org.pqca.indexing.python.PythonIndexService;
 import org.pqca.scanning.CBOM;
@@ -38,7 +37,6 @@ import org.pqca.scanning.Language;
 import org.pqca.scanning.ScanResultDTO;
 import org.pqca.scanning.ScannerService;
 import org.pqca.scanning.csharp.CSharpScannerService;
-import org.pqca.scanning.go.GoScannerService;
 import org.pqca.scanning.java.JavaScannerService;
 import org.pqca.scanning.python.PythonScannerService;
 import org.slf4j.Logger;
@@ -47,6 +45,10 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("java:S106")
 public class Main {
     private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
+
+    // Go is not scanned to avoid distributing the SSAL-licensed SonarGo analyzer.
+    private static final List<Language> SUPPORTED_LANGUAGES =
+            List.of(Language.JAVA, Language.PYTHON, Language.CSHARP);
 
     public static void main(@Nonnull String[] args) throws Exception {
         final String workspace = System.getenv("GITHUB_WORKSPACE");
@@ -79,12 +81,26 @@ public class Main {
         final String languagesStr = System.getenv("CBOMKIT_LANGUAGES");
         List<Language> configuredLanguages =
                 languagesStr == null || languagesStr.trim().isEmpty()
-                        ? Arrays.asList(Language.values())
+                        ? SUPPORTED_LANGUAGES
                         : Arrays.stream(languagesStr.split(","))
                                 .map(s -> s.trim())
                                 .map(String::toUpperCase)
                                 .map(Language::valueOf)
+                                .filter(
+                                        language -> {
+                                            if (SUPPORTED_LANGUAGES.contains(language)) {
+                                                return true;
+                                            }
+                                            LOGGER.warn(
+                                                    "Skipping unsupported language {}", language);
+                                            return false;
+                                        })
+                                .distinct()
                                 .collect(Collectors.toList());
+        if (configuredLanguages.isEmpty()) {
+            LOGGER.error("No supported language configured. Supported: {}", SUPPORTED_LANGUAGES);
+            return;
+        }
 
         // Statistics and aggegator
         long scanningTime = 0;
@@ -120,12 +136,6 @@ public class Main {
         if (configuredLanguages.contains(Language.PYTHON)) {
             indexers.put(Language.PYTHON, new PythonIndexService(projectDirectory));
             scanners.put(Language.PYTHON, new PythonScannerService(projectDirectory));
-        }
-
-        // go
-        if (configuredLanguages.contains(Language.GO)) {
-            indexers.put(Language.GO, new GoIndexService(projectDirectory));
-            scanners.put(Language.GO, new GoScannerService(projectDirectory));
         }
 
         // csharp
