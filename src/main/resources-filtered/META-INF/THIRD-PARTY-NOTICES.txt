@@ -1,0 +1,63 @@
+CBOMkit-action ${project.version}
+
+Independently authored CBOMkit-action code is licensed under the Apache
+License 2.0. See META-INF/LICENSE.txt.
+
+CBOMkit-action.jar is an executable JAR built with Maven Shade. It bundles the
+classes of its runtime dependencies, including the Sonar Cryptography Library
+${sonar-cryptography-lib.version} (com.ibm:sonar-cryptography-lib:${sonar-cryptography-lib.version}).
+Shade runs with minimizeJar enabled, so classes that CBOMkit-action does not
+reach are removed. Bundled classes retain their original package names and
+are not otherwise modified. The build configuration is pom.xml in the matching
+release at https://github.com/cbomkit/cbomkit-action.
+
+Bundled Maven dependencies
+  META-INF/THIRD-PARTY.txt lists every bundled Maven dependency with its
+  coordinates, version, project URL and license. The license and notice files
+  that the dependencies ship are kept in the JAR unless their paths collide
+  with those of another dependency.
+
+Components licensed under the GNU LGPL version 3
+  The SonarJava and SonarPython frontends, the Sonar Plugin API, the SonarQube
+  scanner engine, SSLR and the SonarSource analyzer commons are licensed under
+  the GNU LGPL version 3. The LGPL version 3 text is included at
+  META-INF/third-party/analyzers/java-frontend-*-jar/LICENSE.txt and the
+  GNU GPL version 3 text at META-INF/third-party/GPL-3.0.txt. The Maven source
+  JAR of each component is published on Maven Central under the coordinates
+  listed in META-INF/THIRD-PARTY.txt. The sources of the SonarJava and
+  SonarPython frontends are also included under
+  META-INF/third-party/analyzer-sources/.
+
+Bouncy Castle
+  The classes of org.bouncycastle:bcprov-jdk18on are bundled as a dependency of
+  the SonarQube scanner engine. In addition, java/scan/ contains unmodified
+  copies of bcprov-jdk18on 1.78.1 and 1.80. The container image passes them to
+  the Java scanner through sonar.java.libraries so that Bouncy Castle types in
+  scanned code resolve. CBOMkit-action does not load them itself.
+  Bouncy Castle is licensed under the following MIT license.
+
+  Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc.
+  (https://www.bouncycastle.org).
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to
+  deal in the Software without restriction, including without limitation the
+  rights to use, copy, modify, merge, publish, distribute, sub license, and/or
+  sell copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions: The above copyright
+  notice and this permission notice shall be included in all copies or
+  substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+Sonar Cryptography Library notices
+  In CBOMkit-action.jar, the build appends the notices of the Sonar
+  Cryptography Library to this file. They are also available at
+  META-INF/THIRD-PARTY-NOTICES.txt in
+  com.ibm:sonar-cryptography-lib:${sonar-cryptography-lib.version}.

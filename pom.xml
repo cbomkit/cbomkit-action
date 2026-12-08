@@ -43,7 +43,44 @@
     <build>
         <finalName>CBOMkit-action</finalName>
 
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>src/main/resources-filtered</directory>
+                <filtering>true</filtering>
+            </resource>
+            <resource>
+                <directory>${project.basedir}</directory>
+                <includes>
+                    <include>LICENSE.txt</include>
+                </includes>
+                <targetPath>META-INF</targetPath>
+            </resource>
+        </resources>
+
         <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>license-maven-plugin</artifactId>
+                <version>2.5.0</version>
+                <executions>
+                    <execution>
+                        <id>list-bundled-dependencies</id>
+                        <goals>
+                            <goal>add-third-party</goal>
+                        </goals>
+                        <configuration>
+                            <!-- Writes META-INF/THIRD-PARTY.txt, which THIRD-PARTY-NOTICES.txt references. -->
+                            <thirdPartyFilename>META-INF/THIRD-PARTY.txt</thirdPartyFilename>
+                            <excludedScopes>test,provided,system</excludedScopes>
+                            <failOnMissing>true</failOnMissing>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -73,6 +110,10 @@
                                     <manifestEntries>
                                         <Main-Class>org.pqca.Main</Main-Class>
                                     </manifestEntries>
+                                </transformer>
+                                <!-- Appends the Sonar Cryptography Library notices to ours; the project's own resources come first. -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
+                                    <resource>META-INF/THIRD-PARTY-NOTICES.txt</resource>
                                 </transformer>
                             </transformers>
                             <filters>
