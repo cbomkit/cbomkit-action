@@ -16,7 +16,7 @@
 
         <cyclonedx-maven-plugin.version>2.9.3</cyclonedx-maven-plugin.version>
         <google-java-format.version>1.25.2</google-java-format.version>
-        <sonar-cryptography-lib.version>1.8.0</sonar-cryptography-lib.version>
+        <sonar-cryptography-lib.version>2.0.0</sonar-cryptography-lib.version>
     </properties>
 
     <repositories>
